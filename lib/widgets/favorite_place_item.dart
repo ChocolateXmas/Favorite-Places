@@ -15,6 +15,7 @@ class FavoritePlaceItem extends StatelessWidget {
       elevation: 4.0,
       margin: EdgeInsets.all(5),
       color: Theme.of(context).colorScheme.onSecondaryFixedVariant,
+      clipBehavior: Clip.antiAlias,
       child: ListTile(
         onTap: () {
           Navigator.of(context).push(

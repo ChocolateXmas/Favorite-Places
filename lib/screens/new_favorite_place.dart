@@ -70,7 +70,7 @@ class _NewFavoritePlaceState extends ConsumerState<NewFavoritePlaceScreen> {
               ImageInput(),
               const SizedBox(height: 10),
               ElevatedButton.icon(
-                onPressed: () => _submitForm(),
+                onPressed: _submitForm,
                 icon: Icon(Icons.add),
                 label: Text('Add'),
               ),
