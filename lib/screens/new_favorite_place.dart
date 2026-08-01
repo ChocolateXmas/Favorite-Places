@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:favorite_places/models/favorite_place_model.dart';
 import 'package:favorite_places/providers/favorite_place_provider.dart';
+import 'package:favorite_places/widgets/image_input.dart';
 
 class NewFavoritePlaceScreen extends ConsumerStatefulWidget {
   const NewFavoritePlaceScreen({super.key});
@@ -64,6 +65,9 @@ class _NewFavoritePlaceState extends ConsumerState<NewFavoritePlaceScreen> {
                   label: Text('Place Name'),
                 ),
               ),
+
+              const SizedBox(height: 10),
+              ImageInput(),
               const SizedBox(height: 10),
               ElevatedButton.icon(
                 onPressed: () => _submitForm(),
