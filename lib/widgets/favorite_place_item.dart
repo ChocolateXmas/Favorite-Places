@@ -6,7 +6,6 @@ import 'package:favorite_places/screens/place_details.dart';
 class FavoritePlaceItem extends StatelessWidget {
   const FavoritePlaceItem({super.key, required this.placeItem});
 
-  // final String title;
   final FavoritePlace placeItem;
 
   @override
