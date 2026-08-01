@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:favorite_places/models/favorite_place_model.dart';
+import 'package:favorite_places/providers/favorite_place_provider.dart';
+
+class NewFavoritePlaceScreen extends ConsumerStatefulWidget {
+  const NewFavoritePlaceScreen({super.key});
+
+  @override
+  ConsumerState<NewFavoritePlaceScreen> createState() {
+    return _NewFavoritePlaceState();
+  }
+}
+
+class _NewFavoritePlaceState extends ConsumerState<NewFavoritePlaceScreen> {
+  final _formState = GlobalKey<FormState>();
+  String _placeName = '';
+
+  void _submitForm() {
+    if (_formState.currentState!.validate()) {
+      _formState.currentState!.save();
+      ref
+          .read(favoritePlaceProvider.notifier)
+          .addPlace(FavoritePlace(title: _placeName));
+      Navigator.of(context).pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // final availablePlaces = ref.watch(favoritePlaceProvider);
+    return Scaffold(
+      appBar: AppBar(
+        centerTitle: true,
+        title: Text(
+          'Add New Item',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+      ),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.all(16),
+        child: Form(
+          key: _formState,
+          child: Column(
+            children: [
+              TextFormField(
+                style: Theme.of(context).textTheme.bodyLarge!.copyWith(
+                  color: Colors.white,
+                ),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Enter a valid name';
+                  }
+                  return null;
+                },
+                onSaved: (value) {
+                  _placeName = value!;
+                },
+                decoration: InputDecoration(
+                  fillColor: Colors.white10,
+                  filled: true,
+                  icon: Icon(Icons.text_fields),
+                  label: Text('Place Name'),
+                ),
+              ),
+              const SizedBox(height: 10),
+              ElevatedButton.icon(
+                onPressed: () => _submitForm(),
+                icon: Icon(Icons.add),
+                label: Text('Add'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
