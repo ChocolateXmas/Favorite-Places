@@ -18,12 +18,12 @@ class PlaceDetailsScreen extends ConsumerWidget {
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
-      body: Column(
+      body: Stack(
         children: [
           Image.file(
             placeItem.image,
             fit: BoxFit.cover,
-            height: 250,
+            height: double.infinity,
             width: double.infinity,
           ),
         ],

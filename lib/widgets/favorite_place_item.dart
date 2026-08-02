@@ -26,7 +26,10 @@ class FavoritePlaceItem extends StatelessWidget {
           );
         },
         contentPadding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-        leading: Icon(Icons.circle),
+        leading: CircleAvatar(
+          radius: 26,
+          backgroundImage: FileImage(placeItem.image),
+        ),
         title: Text(
           placeItem.title,
           style: Theme.of(context).textTheme.titleMedium!.copyWith(
