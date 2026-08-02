@@ -38,6 +38,8 @@ dependencies:
   flutter_riverpod: ^2.6.1
   uuid: ^4.6.0
   image_picker: ^1.2.3
+  location: ^10.0.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
