@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:io';
 
 import 'package:favorite_places/models/favorite_place_model.dart';
 import 'package:favorite_places/providers/favorite_place_provider.dart';
@@ -17,20 +18,22 @@ class NewFavoritePlaceScreen extends ConsumerStatefulWidget {
 class _NewFavoritePlaceState extends ConsumerState<NewFavoritePlaceScreen> {
   final _formState = GlobalKey<FormState>();
   String _placeName = '';
+  File? _pickedImage;
 
   void _submitForm() {
     if (_formState.currentState!.validate()) {
       _formState.currentState!.save();
       ref
           .read(favoritePlaceProvider.notifier)
-          .addPlace(FavoritePlace(title: _placeName));
+          .addPlace(
+            FavoritePlace(title: _placeName, image: _pickedImage!),
+          );
       Navigator.of(context).pop();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    // final availablePlaces = ref.watch(favoritePlaceProvider);
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
@@ -65,9 +68,20 @@ class _NewFavoritePlaceState extends ConsumerState<NewFavoritePlaceScreen> {
                   label: Text('Place Name'),
                 ),
               ),
-
               const SizedBox(height: 10),
-              ImageInput(),
+              ImageInput(
+                validator: (value) {
+                  if (value == null) {
+                    return 'Please select an image';
+                  }
+                  return null;
+                },
+                onSaved: (value) {
+                  if (value != null) {
+                    _pickedImage = value;
+                  }
+                },
+              ),
               const SizedBox(height: 10),
               ElevatedButton.icon(
                 onPressed: _submitForm,
