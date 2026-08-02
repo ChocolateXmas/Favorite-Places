@@ -1,10 +1,11 @@
-import 'package:favorite_places/widgets/location_input.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:io';
+import 'package:location/location.dart';
 
 import 'package:favorite_places/models/favorite_place_model.dart';
 import 'package:favorite_places/providers/favorite_place_provider.dart';
+import 'package:favorite_places/widgets/location_input.dart';
 import 'package:favorite_places/widgets/image_input.dart';
 
 class NewFavoritePlaceScreen extends ConsumerStatefulWidget {
@@ -20,6 +21,7 @@ class _NewFavoritePlaceState extends ConsumerState<NewFavoritePlaceScreen> {
   final _formState = GlobalKey<FormState>();
   String _placeName = '';
   File? _pickedImage;
+  LocationData? _pickedLocation;
 
   void _submitForm() {
     if (_formState.currentState!.validate()) {
@@ -84,7 +86,20 @@ class _NewFavoritePlaceState extends ConsumerState<NewFavoritePlaceScreen> {
                 },
               ),
               Divider(height: 30),
-              const LocationInput(),
+              LocationInput(
+                validator: (value) {
+                  if (value == null) {
+                    print('Wrong: $value');
+                    return 'Location is required!';
+                  }
+                  return null;
+                },
+                onSaved: (value) {
+                  if (value != null) {
+                    _pickedLocation = value;
+                  }
+                },
+              ),
               const SizedBox(height: 30),
               ElevatedButton.icon(
                 onPressed: _submitForm,
