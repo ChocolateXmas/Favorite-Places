@@ -6,7 +6,7 @@ class LocationKeys {
   static const String kStreetNotFound = 'Address not found';
 
   static String getMapSnapshotURL(int tileX, int tileY, int zoom) {
-    return 'https://cartodb-basemaps-a.global.ssl.fastly.net/light_all/$zoom/$tileX/$tileY.png';
+    return 'https://cartodb-basemaps-a.global.ssl.fastly.net/rastertiles/voyager/$zoom/$tileX/$tileY.png';
   }
 
   /// gets double longitude & latitude & zoom level
@@ -18,11 +18,11 @@ class LocationKeys {
   ///    'pixelY': (double),
   /// }
   static Map<String, dynamic> getTileWithPixelOffset(
-    double longitude,
     double latitude,
+    double longitude,
     int zoom,
   ) {
-    final latRad = latitude * math.pi / 180.0;
+    final latRad = (latitude * math.pi) / 180.0;
 
     // 1. Bitwise shift: 1 << zoom is equivalent to 2^zoom as a pure int
     final n = 1 << zoom;
