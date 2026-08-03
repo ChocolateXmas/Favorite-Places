@@ -36,6 +36,9 @@ class FavoritePlaceItem extends StatelessWidget {
             fontSize: 20,
           ),
         ),
+        subtitle: Text(
+          placeItem.location.address,
+        ),
       ),
     );
   }

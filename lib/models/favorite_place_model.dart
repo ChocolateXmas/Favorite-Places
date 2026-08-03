@@ -14,6 +14,7 @@ class PlaceLocation {
     required this.tileY,
     required this.pixelX,
     required this.pixelY,
+    required this.mapSnapshot,
   });
 
   final double longitude;
@@ -24,6 +25,7 @@ class PlaceLocation {
   final int tileY;
   final double pixelX;
   final double pixelY;
+  final File mapSnapshot;
 }
 
 class FavoritePlace {

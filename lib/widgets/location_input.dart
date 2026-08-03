@@ -2,7 +2,7 @@ import 'package:favorite_places/models/favorite_place_model.dart';
 import 'package:flutter/material.dart';
 import 'package:location/location.dart';
 import 'package:geocoding/geocoding.dart' as geo;
-import 'dart:math' as math;
+import 'package:favorite_places/core/data/map_snap_image.dart';
 
 import 'package:favorite_places/core/constants/location_keys.dart';
 
@@ -48,87 +48,56 @@ class _LocationInputState extends State<LocationInput> {
         return;
       }
     }
+    // Start the circular spinner waiting process until got all data
     setState(() {
       _isGettingLocation = true;
     });
-
+    // await Location object to finish getting device's location (long, lat)
     locationData = await location.getLocation();
-
+    // convert gotten location into human-readable nearest list address using
+    // inner OS's Geocoding API
     final geocoding = geo.Geocoding();
     List<geo.Placemark> placemarks = await geocoding.placemarkFromCoordinates(
       locationData.latitude,
       locationData.longitude,
     );
-
+    // if the list got some addresses, get the 1st one that is closest
+    // to original point
     String? locReadableString;
     if (placemarks.isNotEmpty) {
       locReadableString = placemarks[0].street;
     }
-
-    final mapSnapshotInfo = _getTileWithPixelOffset(
+    // get an info map about the given (long, lat)
+    final mapSnapshotInfo = LocationKeys.getTileWithPixelOffset(
       locationData.latitude,
       locationData.longitude,
       _mapZoom,
     );
+    // download the map snapshot image of the area
+    final mapSnapImgFile = await MapSnapImage(
+      url: LocationKeys.getMapSnapshotURL(
+        mapSnapshotInfo['tileX'],
+        mapSnapshotInfo['tileY'],
+        _mapZoom,
+      ),
+    ).load();
 
     _pickedLocation = PlaceLocation(
       longitude: locationData.longitude,
       latitude: locationData.latitude,
-      address: locReadableString ?? LocationKeys.streetNotFound,
+      address: locReadableString ?? LocationKeys.kStreetNotFound,
       zoom: _mapZoom,
       tileX: mapSnapshotInfo['tileX'],
       tileY: mapSnapshotInfo['tileY'],
       pixelX: mapSnapshotInfo['pixelX'],
       pixelY: mapSnapshotInfo['pixelY'],
+      mapSnapshot: mapSnapImgFile,
     );
-
+    // Notify the FieldState that change occurred
     _fieldKey.currentState?.didChange(_pickedLocation);
-
     setState(() {
       _isGettingLocation = false;
     });
-  }
-
-  /// gets double longitude & latitude & zoom level
-  /// returns a Map\<String, dynamic\> of
-  /// {
-  ///    'tileX': (int),
-  ///    'tileY': (int),
-  ///    'pixelX': (double),
-  ///    'pixelY': (double),
-  /// }
-  Map<String, dynamic> _getTileWithPixelOffset(
-    double longitude,
-    double latitude,
-    int zoom,
-  ) {
-    final latRad = latitude * math.pi / 180.0;
-
-    // 1. Bitwise shift: 1 << zoom is equivalent to 2^zoom as a pure int
-    final n = 1 << zoom;
-
-    // Exact fractional tile values
-    final double exactX = ((longitude + 180.0) / 360.0) * n;
-    // Standard Mercator Y formula using tan(pi/4 + lat/2) to avoid secant/log precision issues
-    final double exactY =
-        (1.0 - (math.log(math.tan(math.pi / 4 + latRad / 2)) / math.pi)) /
-        2.0 *
-        n;
-
-    // Integer tile indices
-    final int tileX = exactX.floor();
-    final int tileY = exactY.floor();
-
-    // Fractional part multiplied by 256 pixels gives the exact pixel position inside the tile
-    final double pixelX = (exactX - tileX) * 256.0;
-    final double pixelY = (exactY - tileY) * 256.0;
-
-    return {
-      'tileX': tileX,
-      'tileY': tileY,
-      'pixelX': pixelX,
-      'pixelY': pixelY,
-    };
   }
 
   @override
@@ -181,12 +150,8 @@ class _LocationInputState extends State<LocationInput> {
                   children: [
                     // 1. Image fills the ENTIRE container
                     Positioned.fill(
-                      child: Image.network(
-                        LocationKeys.getMapSnapshotURL(
-                          currentLocation.tileX,
-                          currentLocation.tileY,
-                          _mapZoom,
-                        ),
+                      child: Image.file(
+                        currentLocation.mapSnapshot,
                         fit: BoxFit.cover,
                       ),
                     ),

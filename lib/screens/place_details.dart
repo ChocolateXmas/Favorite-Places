@@ -10,12 +10,13 @@ class PlaceDetailsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
         title: Text(
           placeItem.title,
-          style: Theme.of(context).textTheme.titleLarge,
+          style: theme.textTheme.titleLarge,
         ),
       ),
       body: Stack(
@@ -25,6 +26,43 @@ class PlaceDetailsScreen extends ConsumerWidget {
             fit: BoxFit.cover,
             height: double.infinity,
             width: double.infinity,
+          ),
+          Positioned(
+            bottom: 0,
+            right: 0,
+            left: 0,
+            child: Column(
+              children: [
+                CircleAvatar(
+                  radius: 70,
+                  backgroundColor: Colors.grey,
+                  backgroundImage: FileImage(placeItem.location.mapSnapshot),
+                ),
+                Container(
+                  padding: EdgeInsets.only(
+                    right: 25,
+                    left: 25,
+                    bottom: 50,
+                    top: 35,
+                  ),
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: AlignmentGeometry.topCenter,
+                      end: AlignmentGeometry.bottomCenter,
+                      colors: [Colors.transparent, Colors.black87],
+                    ),
+                  ),
+                  child: Text(
+                    style: theme.textTheme.titleLarge!.copyWith(
+                      color: theme.colorScheme.onSurface,
+                    ),
+                    textAlign: TextAlign.center,
+                    placeItem.location.address,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
