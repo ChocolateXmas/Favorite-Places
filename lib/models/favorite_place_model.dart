@@ -4,10 +4,37 @@ import 'package:uuid/uuid.dart';
 
 final uuidGen = Uuid();
 
+class PlaceLocation {
+  const PlaceLocation({
+    required this.longitude,
+    required this.latitude,
+    required this.address,
+    required this.zoom,
+    required this.tileX,
+    required this.tileY,
+    required this.pixelX,
+    required this.pixelY,
+  });
+
+  final double longitude;
+  final double latitude;
+  final String address;
+  final int zoom;
+  final int tileX;
+  final int tileY;
+  final double pixelX;
+  final double pixelY;
+}
+
 class FavoritePlace {
-  FavoritePlace({required this.title, required this.image}) : id = uuidGen.v4();
+  FavoritePlace({
+    required this.title,
+    required this.image,
+    required this.location,
+  }) : id = uuidGen.v4();
 
   final String id;
   final String title;
   final File image;
+  final PlaceLocation location;
 }

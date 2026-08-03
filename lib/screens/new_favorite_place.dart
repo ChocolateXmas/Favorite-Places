@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:io';
-import 'package:location/location.dart';
 
 import 'package:favorite_places/models/favorite_place_model.dart';
 import 'package:favorite_places/providers/favorite_place_provider.dart';
@@ -21,7 +20,7 @@ class _NewFavoritePlaceState extends ConsumerState<NewFavoritePlaceScreen> {
   final _formState = GlobalKey<FormState>();
   String _placeName = '';
   File? _pickedImage;
-  LocationData? _pickedLocation;
+  PlaceLocation? _pickedLocation;
 
   void _submitForm() {
     if (_formState.currentState!.validate()) {
@@ -29,7 +28,11 @@ class _NewFavoritePlaceState extends ConsumerState<NewFavoritePlaceScreen> {
       ref
           .read(favoritePlaceProvider.notifier)
           .addPlace(
-            FavoritePlace(title: _placeName, image: _pickedImage!),
+            FavoritePlace(
+              title: _placeName,
+              image: _pickedImage!,
+              location: _pickedLocation!,
+            ),
           );
       Navigator.of(context).pop();
     }

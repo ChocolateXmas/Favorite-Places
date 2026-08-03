@@ -1,7 +1,10 @@
+import 'package:favorite_places/models/favorite_place_model.dart';
 import 'package:flutter/material.dart';
 import 'package:location/location.dart';
 import 'package:geocoding/geocoding.dart' as geo;
 import 'dart:math' as math;
+
+import 'package:favorite_places/core/constants/location_keys.dart';
 
 class LocationInput extends StatefulWidget {
   const LocationInput({
@@ -10,8 +13,8 @@ class LocationInput extends StatefulWidget {
     required this.onSaved,
   });
 
-  final FormFieldValidator<LocationData> validator;
-  final FormFieldSetter<LocationData> onSaved;
+  final FormFieldValidator<PlaceLocation> validator;
+  final FormFieldSetter<PlaceLocation> onSaved;
 
   @override
   State<LocationInput> createState() {
@@ -20,9 +23,9 @@ class LocationInput extends StatefulWidget {
 }
 
 class _LocationInputState extends State<LocationInput> {
-  final _fieldKey = GlobalKey<FormFieldState<LocationData>>();
-  LocationData? _pickedLocation;
-  String? _locReadableString;
+  final _fieldKey = GlobalKey<FormFieldState<PlaceLocation>>();
+  PlaceLocation? _pickedLocation;
+  final _mapZoom = 15;
   var _isGettingLocation = false;
 
   void _fetchLocation() async {
@@ -50,16 +53,34 @@ class _LocationInputState extends State<LocationInput> {
     });
 
     locationData = await location.getLocation();
-    _pickedLocation = locationData;
 
     final geocoding = geo.Geocoding();
     List<geo.Placemark> placemarks = await geocoding.placemarkFromCoordinates(
-      _pickedLocation!.latitude,
-      _pickedLocation!.longitude,
+      locationData.latitude,
+      locationData.longitude,
     );
+
+    String? locReadableString;
     if (placemarks.isNotEmpty) {
-      _locReadableString = placemarks[0].street;
+      locReadableString = placemarks[0].street;
     }
+
+    final mapSnapshotInfo = _getTileWithPixelOffset(
+      locationData.latitude,
+      locationData.longitude,
+      _mapZoom,
+    );
+
+    _pickedLocation = PlaceLocation(
+      longitude: locationData.longitude,
+      latitude: locationData.latitude,
+      address: locReadableString ?? LocationKeys.streetNotFound,
+      zoom: _mapZoom,
+      tileX: mapSnapshotInfo['tileX'],
+      tileY: mapSnapshotInfo['tileY'],
+      pixelX: mapSnapshotInfo['pixelX'],
+      pixelY: mapSnapshotInfo['pixelY'],
+    );
 
     _fieldKey.currentState?.didChange(_pickedLocation);
 
@@ -68,6 +89,14 @@ class _LocationInputState extends State<LocationInput> {
     });
   }
 
+  /// gets double longitude & latitude & zoom level
+  /// returns a Map\<String, dynamic\> of
+  /// {
+  ///    'tileX': (int),
+  ///    'tileY': (int),
+  ///    'pixelX': (double),
+  ///    'pixelY': (double),
+  /// }
   Map<String, dynamic> _getTileWithPixelOffset(
     double longitude,
     double latitude,
@@ -104,12 +133,12 @@ class _LocationInputState extends State<LocationInput> {
 
   @override
   Widget build(BuildContext context) {
-    return FormField<LocationData>(
+    return FormField<PlaceLocation>(
       key: _fieldKey,
       initialValue: _pickedLocation,
       validator: widget.validator,
       onSaved: widget.onSaved,
-      builder: (FormFieldState<LocationData> fieldState) {
+      builder: (FormFieldState<PlaceLocation> fieldState) {
         final theme = Theme.of(context);
         final hasError = fieldState.hasError;
         final currentLocation = fieldState.value ?? _pickedLocation;
@@ -125,18 +154,10 @@ class _LocationInputState extends State<LocationInput> {
         if (_isGettingLocation) {
           previewContent = const CircularProgressIndicator();
         } else if (currentLocation != null) {
-          final zoom = 17;
-          final coords = _getTileWithPixelOffset(
-            currentLocation.longitude,
-            currentLocation.latitude,
-            zoom,
-          );
-          final double pixelX = coords['pixelX'];
-          final double pixelY = coords['pixelY'];
+          final double pixelX = currentLocation.pixelX;
+          final double pixelY = currentLocation.pixelY;
 
           const double iconSize = 36.0;
-          final url =
-              'https://cartodb-basemaps-a.global.ssl.fastly.net/light_all/$zoom/${coords['tileX']}/${coords['tileY']}.png';
 
           previewContent = Container(
             width: double.infinity,
@@ -161,7 +182,11 @@ class _LocationInputState extends State<LocationInput> {
                     // 1. Image fills the ENTIRE container
                     Positioned.fill(
                       child: Image.network(
-                        url,
+                        LocationKeys.getMapSnapshotURL(
+                          currentLocation.tileX,
+                          currentLocation.tileY,
+                          _mapZoom,
+                        ),
                         fit: BoxFit.cover,
                       ),
                     ),
@@ -202,9 +227,9 @@ class _LocationInputState extends State<LocationInput> {
               child: previewContent,
             ),
 
-            if (_locReadableString != null)
+            if (currentLocation != null)
               Text(
-                _locReadableString!,
+                currentLocation.address,
                 overflow: TextOverflow.ellipsis,
                 maxLines: 2,
                 style: theme.textTheme.bodyLarge!.copyWith(
@@ -218,12 +243,12 @@ class _LocationInputState extends State<LocationInput> {
                 TextButton.icon(
                   onPressed: _fetchLocation,
                   icon: Icon(Icons.location_on),
-                  label: Text('Get Current Location'),
+                  label: const Text('Get Current Location'),
                 ),
                 TextButton.icon(
                   onPressed: () {},
                   icon: Icon(Icons.map),
-                  label: Text('Select On Map'),
+                  label: const Text('Select On Map'),
                 ),
               ],
             ),
