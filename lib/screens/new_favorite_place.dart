@@ -89,7 +89,6 @@ class _NewFavoritePlaceState extends ConsumerState<NewFavoritePlaceScreen> {
               LocationInput(
                 validator: (value) {
                   if (value == null) {
-                    print('Wrong: $value');
                     return 'Location is required!';
                   }
                   return null;
