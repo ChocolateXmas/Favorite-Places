@@ -34,9 +34,13 @@ class PlaceDetailsScreen extends ConsumerWidget {
             child: Column(
               children: [
                 CircleAvatar(
-                  radius: 70,
-                  backgroundColor: Colors.grey,
-                  backgroundImage: FileImage(placeItem.location.mapSnapshot),
+                  radius: 75,
+                  backgroundColor: theme.focusColor,
+                  child: CircleAvatar(
+                    radius: 70,
+                    backgroundColor: Colors.grey,
+                    backgroundImage: FileImage(placeItem.location.mapSnapshot),
+                  ),
                 ),
                 Container(
                   padding: EdgeInsets.only(
