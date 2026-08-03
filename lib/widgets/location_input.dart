@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:location/location.dart';
+import 'package:geocoding/geocoding.dart' as geo;
 import 'dart:math' as math;
 
 class LocationInput extends StatefulWidget {
@@ -21,6 +22,7 @@ class LocationInput extends StatefulWidget {
 class _LocationInputState extends State<LocationInput> {
   final _fieldKey = GlobalKey<FormFieldState<LocationData>>();
   LocationData? _pickedLocation;
+  String? _locReadableString;
   var _isGettingLocation = false;
 
   void _fetchLocation() async {
@@ -46,9 +48,21 @@ class _LocationInputState extends State<LocationInput> {
     setState(() {
       _isGettingLocation = true;
     });
+
     locationData = await location.getLocation();
     _pickedLocation = locationData;
+
+    final geocoding = geo.Geocoding();
+    List<geo.Placemark> placemarks = await geocoding.placemarkFromCoordinates(
+      _pickedLocation!.latitude,
+      _pickedLocation!.longitude,
+    );
+    if (placemarks.isNotEmpty) {
+      _locReadableString = placemarks[0].street;
+    }
+
     _fieldKey.currentState?.didChange(_pickedLocation);
+
     setState(() {
       _isGettingLocation = false;
     });
@@ -187,6 +201,16 @@ class _LocationInputState extends State<LocationInput> {
               ),
               child: previewContent,
             ),
+
+            if (_locReadableString != null)
+              Text(
+                _locReadableString!,
+                overflow: TextOverflow.ellipsis,
+                maxLines: 2,
+                style: theme.textTheme.bodyLarge!.copyWith(
+                  color: Colors.white,
+                ),
+              ),
 
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
