@@ -123,7 +123,11 @@ class PlaceDetailsScreen extends ConsumerWidget {
                     gradient: LinearGradient(
                       begin: AlignmentGeometry.topCenter,
                       end: AlignmentGeometry.bottomCenter,
-                      colors: [Colors.transparent, Colors.black87],
+                      colors: [
+                        Colors.transparent,
+                        Colors.black54,
+                        Colors.black87,
+                      ],
                     ),
                   ),
                   child: Text(
