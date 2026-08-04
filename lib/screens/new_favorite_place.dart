@@ -28,11 +28,9 @@ class _NewFavoritePlaceState extends ConsumerState<NewFavoritePlaceScreen> {
       ref
           .read(favoritePlaceProvider.notifier)
           .addPlace(
-            FavoritePlace(
-              title: _placeName,
-              image: _pickedImage!,
-              location: _pickedLocation!,
-            ),
+            _placeName,
+            _pickedImage!,
+            _pickedLocation!,
           );
       Navigator.of(context).pop();
     }
