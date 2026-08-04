@@ -1,20 +1,30 @@
-import 'package:favorite_places/models/favorite_place_model.dart';
 import 'package:flutter/material.dart';
 import 'package:location/location.dart';
 import 'package:geocoding/geocoding.dart' as geo;
-import 'package:favorite_places/core/data/map_snap_image.dart';
 
+import 'package:favorite_places/core/data/map_snap_image.dart';
 import 'package:favorite_places/core/constants/location_keys.dart';
+import 'package:favorite_places/models/favorite_place_model.dart';
+import 'package:favorite_places/screens/choose_address.dart';
 
 class LocationInput extends StatefulWidget {
   const LocationInput({
     super.key,
     required this.validator,
     required this.onSaved,
+    this.showButtons = true,
+    this.selectedLatitude,
+    this.selectedLongitude,
+    this.selectedAddress,
   });
 
   final FormFieldValidator<PlaceLocation> validator;
   final FormFieldSetter<PlaceLocation> onSaved;
+  final bool showButtons;
+
+  final double? selectedLatitude;
+  final double? selectedLongitude;
+  final String? selectedAddress;
 
   @override
   State<LocationInput> createState() {
@@ -27,6 +37,99 @@ class _LocationInputState extends State<LocationInput> {
   PlaceLocation? _pickedLocation;
   final _mapZoom = 15;
   var _isGettingLocation = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.selectedLatitude != null && widget.selectedLongitude != null) {
+      _loadLocationFromCoords(
+        widget.selectedLatitude!,
+        widget.selectedLongitude!,
+        widget.selectedAddress,
+      );
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant LocationInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Trigger snapshot update when new lat/lng are selected in ChooseAddress
+    if (widget.selectedLatitude != oldWidget.selectedLatitude ||
+        widget.selectedLongitude != oldWidget.selectedLongitude) {
+      if (widget.selectedLatitude != null && widget.selectedLongitude != null) {
+        _loadLocationFromCoords(
+          widget.selectedLatitude!,
+          widget.selectedLongitude!,
+          widget.selectedAddress,
+        );
+      }
+    }
+  }
+
+  void _loadVariables({
+    required double latitude,
+    required double longitude,
+    String? locReadableString,
+  }) async {
+    // get an info map about the given (long, lat)
+    final mapSnapshotInfo = LocationKeys.getTileWithPixelOffset(
+      latitude,
+      longitude,
+      _mapZoom,
+    );
+    // download the map snapshot image of the area
+    final mapSnapImgFile = await MapSnapImage(
+      url: LocationKeys.getMapSnapshotURL(
+        mapSnapshotInfo['tileX'],
+        mapSnapshotInfo['tileY'],
+        _mapZoom,
+      ),
+    ).load();
+    // Evict old cached image from memory
+    FileImage(mapSnapImgFile).evict();
+
+    _pickedLocation = PlaceLocation(
+      latitude: latitude,
+      longitude: longitude,
+      address: locReadableString ?? LocationKeys.kStreetNotFound,
+      zoom: _mapZoom,
+      tileX: mapSnapshotInfo['tileX'],
+      tileY: mapSnapshotInfo['tileY'],
+      pixelX: mapSnapshotInfo['pixelX'],
+      pixelY: mapSnapshotInfo['pixelY'],
+      mapSnapshot: mapSnapImgFile,
+    );
+    // Notify the FieldState that change occurred
+    _fieldKey.currentState?.didChange(_pickedLocation);
+    setState(() {
+      _isGettingLocation = false;
+    });
+  }
+
+  Future<void> _loadLocationFromCoords(
+    double lat,
+    double lng, [
+    String? address,
+  ]) async {
+    setState(() => _isGettingLocation = true);
+
+    String? locReadableString = address;
+    if (locReadableString == null) {
+      final geocoding = geo.Geocoding();
+      List<geo.Placemark> placemarks = await geocoding.placemarkFromCoordinates(
+        lat,
+        lng,
+      );
+      if (placemarks.isNotEmpty) {
+        locReadableString = placemarks[0].street;
+      }
+    }
+    _loadVariables(
+      latitude: lat,
+      longitude: lng,
+      locReadableString: locReadableString,
+    );
+  }
 
   void _fetchLocation() async {
     if (_isGettingLocation) return; // Anti abuse of get location button
@@ -64,40 +167,13 @@ class _LocationInputState extends State<LocationInput> {
     // if the list got some addresses, get the 1st one that is closest
     // to original point
     String? locReadableString;
-    if (placemarks.isNotEmpty) {
-      locReadableString = placemarks[0].street;
-    }
-    // get an info map about the given (long, lat)
-    final mapSnapshotInfo = LocationKeys.getTileWithPixelOffset(
-      locationData.latitude,
-      locationData.longitude,
-      _mapZoom,
-    );
-    // download the map snapshot image of the area
-    final mapSnapImgFile = await MapSnapImage(
-      url: LocationKeys.getMapSnapshotURL(
-        mapSnapshotInfo['tileX'],
-        mapSnapshotInfo['tileY'],
-        _mapZoom,
-      ),
-    ).load();
+    if (placemarks.isNotEmpty) locReadableString = placemarks[0].street;
 
-    _pickedLocation = PlaceLocation(
-      longitude: locationData.longitude,
+    _loadVariables(
       latitude: locationData.latitude,
-      address: locReadableString ?? LocationKeys.kStreetNotFound,
-      zoom: _mapZoom,
-      tileX: mapSnapshotInfo['tileX'],
-      tileY: mapSnapshotInfo['tileY'],
-      pixelX: mapSnapshotInfo['pixelX'],
-      pixelY: mapSnapshotInfo['pixelY'],
-      mapSnapshot: mapSnapImgFile,
+      longitude: locationData.longitude,
+      locReadableString: locReadableString,
     );
-    // Notify the FieldState that change occurred
-    _fieldKey.currentState?.didChange(_pickedLocation);
-    setState(() {
-      _isGettingLocation = false;
-    });
   }
 
   @override
@@ -110,7 +186,6 @@ class _LocationInputState extends State<LocationInput> {
       builder: (FormFieldState<PlaceLocation> fieldState) {
         final theme = Theme.of(context);
         final hasError = fieldState.hasError;
-        final currentLocation = fieldState.value ?? _pickedLocation;
 
         Widget previewContent = Text(
           textAlign: TextAlign.center,
@@ -122,9 +197,9 @@ class _LocationInputState extends State<LocationInput> {
 
         if (_isGettingLocation) {
           previewContent = const CircularProgressIndicator();
-        } else if (currentLocation != null) {
-          final double pixelX = currentLocation.pixelX;
-          final double pixelY = currentLocation.pixelY;
+        } else if (_pickedLocation != null) {
+          final double pixelX = _pickedLocation!.pixelX;
+          final double pixelY = _pickedLocation!.pixelY;
 
           const double iconSize = 36.0;
 
@@ -151,7 +226,10 @@ class _LocationInputState extends State<LocationInput> {
                     // 1. Image fills the ENTIRE container
                     Positioned.fill(
                       child: Image.file(
-                        currentLocation.mapSnapshot,
+                        key: ValueKey(
+                          '${_pickedLocation!.latitude}/${_pickedLocation!.longitude}',
+                        ),
+                        _pickedLocation!.mapSnapshot,
                         fit: BoxFit.cover,
                       ),
                     ),
@@ -192,31 +270,45 @@ class _LocationInputState extends State<LocationInput> {
               child: previewContent,
             ),
 
-            if (currentLocation != null)
+            if (_pickedLocation != null)
               Text(
-                currentLocation.address,
                 overflow: TextOverflow.ellipsis,
                 maxLines: 2,
+                textAlign: TextAlign.center,
                 style: theme.textTheme.bodyLarge!.copyWith(
                   color: Colors.white,
                 ),
+                _pickedLocation!.address,
               ),
 
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                TextButton.icon(
-                  onPressed: _fetchLocation,
-                  icon: Icon(Icons.location_on),
-                  label: const Text('Get Current Location'),
-                ),
-                TextButton.icon(
-                  onPressed: () {},
-                  icon: Icon(Icons.map),
-                  label: const Text('Select On Map'),
-                ),
-              ],
-            ),
+            if (widget.showButtons)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  TextButton.icon(
+                    onPressed: _fetchLocation,
+                    icon: Icon(Icons.location_on),
+                    label: const Text('Get Current Location'),
+                  ),
+                  TextButton.icon(
+                    onPressed: () async {
+                      final manualLocation = await Navigator.of(context)
+                          .push<PlaceLocation?>(
+                            MaterialPageRoute(
+                              builder: (ctx) => ChooseAddressScreen(),
+                            ),
+                          );
+                      if (manualLocation != null) {
+                        setState(() {
+                          _pickedLocation = manualLocation;
+                        });
+                      }
+                    },
+                    icon: Icon(Icons.map),
+                    label: const Text('Select On Map'),
+                  ),
+                ],
+              ),
 
             if (hasError && fieldState.errorText != null)
               Padding(
