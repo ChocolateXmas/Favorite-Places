@@ -144,6 +144,22 @@ Favorite-Places/
 
 ---
 
+## 📜 Code of Conduct
+
+By participating in this project, you agree to uphold our community guidelines.
+Please read our full [Code of Conduct](./CODE_OF_CONDUCT.md) before contributing.
+
+---
+
+## 📬 Contact & Support
+
+* **Bug Reports & Feature Requests:** Please open an issue on the [GitHub Issues](https://github.com/ChocolateXmas/Favorite-Places/issues) page.
+* **General Discussions:** Join the conversation on [GitHub Discussions](https://github.com/ChocolateXmas/Favorite-Places/discussions).
+* **Security & Private Inquiries:** For security vulnerabilities or private communications, please email **alex.beigel@gmail.com**.
+* **GitHub Profile:** [@ChocolateXmas](https://github.com/ChocolateXmas)
+
+---
+
 ## 📄 License
 Copyright © 2026 [ChocolateXmas](https://github.com/ChocolateXmas). <br />
 This project is [MIT](LICENSE) licensed - see the [LICENSE](LICENSE) file for details.
