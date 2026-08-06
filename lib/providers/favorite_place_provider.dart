@@ -3,11 +3,38 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:favorite_places/models/favorite_place_model.dart';
 import 'package:path_provider/path_provider.dart' as syspath;
 import 'package:path/path.dart' as path;
+import 'package:sqflite/sqflite.dart' as sql;
+import 'package:sqflite/sql.dart';
+
+Future<sql.Database> _getDatabase() async {
+  final dbPath = await sql.getDatabasesPath();
+  return await sql.openDatabase(
+    path.join(dbPath, ''),
+    onCreate: (db, version) {
+      return db.execute(
+        'CREATE TABLE user_places('
+        'id TEXT PRIMARY KEY, '
+        'title TEXT, '
+        'image TEXT,'
+        'lat REAL,'
+        'lan REAL,'
+        'address TEXT,'
+        'mapImage TEXT)',
+      );
+    },
+    version: 1,
+  );
+}
 
 class FavoritePlaceItemNotifier extends Notifier<List<FavoritePlace>> {
   @override
   List<FavoritePlace> build() {
     return [];
+  }
+
+  void loadPlaces() async {
+    final db = await _getDatabase();
+    db.query('user_places');
   }
 
   void addPlace(
@@ -43,6 +70,17 @@ class FavoritePlaceItemNotifier extends Notifier<List<FavoritePlace>> {
       image: placeCopiedImage,
       location: newPlaceLocation,
     );
+    // SQL DB Connection
+    final db = await _getDatabase();
+    db.insert('user_places', {
+      'id': newPlace.id,
+      'title': newPlace.title,
+      'image:': newPlace.image.path,
+      'lat': newPlace.location.latitude,
+      'lan': newPlace.location.longitude,
+      'address': newPlace.location.address,
+      'mapImage': newPlace.location.mapSnapshot.path,
+    });
     state = [...state, newPlace];
   }
 }
