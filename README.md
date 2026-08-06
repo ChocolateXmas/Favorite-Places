@@ -145,5 +145,5 @@ Favorite-Places/
 ---
 
 ## 📄 License
-
-Distributed under the MIT License.
+Copyright © 2026 [ChocolateXmas](https://github.com/ChocolateXmas). <br />
+This project is [MIT](LICENSE) licensed - see the [LICENSE](LICENSE) file for details.
