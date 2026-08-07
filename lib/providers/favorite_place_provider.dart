@@ -4,26 +4,34 @@ import 'package:favorite_places/models/favorite_place_model.dart';
 import 'package:path_provider/path_provider.dart' as syspath;
 import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart' as sql;
-import 'package:sqflite/sql.dart';
 
 Future<sql.Database> _getDatabase() async {
   final dbPath = await sql.getDatabasesPath();
-  return await sql.openDatabase(
-    path.join(dbPath, ''),
+  final fullPath = path.join(dbPath, 'user_places.db');
+  final db = await sql.openDatabase(
+    fullPath,
     onCreate: (db, version) {
       return db.execute(
         'CREATE TABLE user_places('
-        'id TEXT PRIMARY KEY, '
-        'title TEXT, '
+        // FavoritePlace Outer Class
+        'id TEXT PRIMARY KEY,'
+        'title TEXT,'
         'image TEXT,'
+        // PlaceLocation Inner Class
         'lat REAL,'
         'lan REAL,'
         'address TEXT,'
+        'zoom INTEGER,'
+        'tileX INTEGER,'
+        'tileY INTEGER,'
+        'pixelX REAL,'
+        'pixelY REAL,'
         'mapImage TEXT)',
       );
     },
     version: 1,
   );
+  return db;
 }
 
 class FavoritePlaceItemNotifier extends Notifier<List<FavoritePlace>> {
@@ -32,9 +40,30 @@ class FavoritePlaceItemNotifier extends Notifier<List<FavoritePlace>> {
     return [];
   }
 
-  void loadPlaces() async {
+  Future<void> loadPlaces() async {
     final db = await _getDatabase();
-    db.query('user_places');
+    final data = await db.query('user_places');
+    final places = data
+        .map(
+          (row) => FavoritePlace(
+            id: row['id'] as String,
+            title: row['title'] as String,
+            image: File(row['image'] as String),
+            location: PlaceLocation(
+              latitude: row['lat'] as double,
+              longitude: row['lan'] as double,
+              address: row['address'] as String,
+              zoom: row['zoom'] as int,
+              tileX: row['tileX'] as int,
+              tileY: row['tileY'] as int,
+              pixelX: row['pixelX'] as double,
+              pixelY: row['pixelY'] as double,
+              mapSnapshot: File(row['mapImage'] as String),
+            ),
+          ),
+        )
+        .toList();
+    state = places;
   }
 
   void addPlace(
@@ -75,10 +104,15 @@ class FavoritePlaceItemNotifier extends Notifier<List<FavoritePlace>> {
     db.insert('user_places', {
       'id': newPlace.id,
       'title': newPlace.title,
-      'image:': newPlace.image.path,
+      'image': newPlace.image.path,
       'lat': newPlace.location.latitude,
       'lan': newPlace.location.longitude,
       'address': newPlace.location.address,
+      'zoom': newPlace.location.zoom,
+      'tileX': newPlace.location.tileX,
+      'tileY': newPlace.location.tileY,
+      'pixelX': newPlace.location.pixelX,
+      'pixelY': newPlace.location.pixelY,
       'mapImage': newPlace.location.mapSnapshot.path,
     });
     state = [...state, newPlace];

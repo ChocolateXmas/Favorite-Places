@@ -1,15 +1,16 @@
+import 'package:favorite_places/models/favorite_place_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:favorite_places/providers/favorite_place_provider.dart';
 import 'package:favorite_places/widgets/favorite_place_item.dart';
 
 class FavoritePlaceList extends ConsumerWidget {
-  const FavoritePlaceList({super.key});
+  const FavoritePlaceList({super.key, required this.availablePlaces});
+
+  final List<FavoritePlace> availablePlaces;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final availablePlaces = ref.watch(favoritePlaceProvider);
     return availablePlaces.isEmpty
         ? Center(
             child: Text(

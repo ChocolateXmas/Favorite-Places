@@ -33,7 +33,8 @@ class FavoritePlace {
     required this.title,
     required this.image,
     required this.location,
-  }) : id = uuidGen.v4();
+    id,
+  }) : id = id ?? uuidGen.v4();
 
   final String id;
   final String title;
