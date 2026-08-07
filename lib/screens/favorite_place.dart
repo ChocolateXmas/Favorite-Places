@@ -50,14 +50,16 @@ class _FavoritePlaceState extends ConsumerState<FavoritePlaceScreen> {
         ),
         backgroundColor: Theme.of(context).colorScheme.onPrimary,
       ),
-      body: FutureBuilder(
-        future: _placesList,
-        builder: (context, snapshot) =>
-            snapshot.connectionState == ConnectionState.waiting
-            ? Center(child: CircularProgressIndicator())
-            : FavoritePlaceList(
-                availablePlaces: availablePlaces,
-              ),
+      body: SafeArea(
+        child: FutureBuilder(
+          future: _placesList,
+          builder: (context, snapshot) =>
+              snapshot.connectionState == ConnectionState.waiting
+              ? Center(child: CircularProgressIndicator())
+              : FavoritePlaceList(
+                  availablePlaces: availablePlaces,
+                ),
+        ),
       ),
     );
   }

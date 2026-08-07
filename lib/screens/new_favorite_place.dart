@@ -46,67 +46,69 @@ class _NewFavoritePlaceState extends ConsumerState<NewFavoritePlaceScreen> {
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(16),
-        child: Form(
-          key: _formState,
-          child: Column(
-            children: [
-              TextFormField(
-                style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                  color: Colors.white,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(16),
+          child: Form(
+            key: _formState,
+            child: Column(
+              children: [
+                TextFormField(
+                  style: Theme.of(context).textTheme.bodyLarge!.copyWith(
+                    color: Colors.white,
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Enter a valid name';
+                    }
+                    return null;
+                  },
+                  onSaved: (value) {
+                    _placeName = value!;
+                  },
+                  decoration: InputDecoration(
+                    fillColor: Colors.white10,
+                    filled: true,
+                    icon: Icon(Icons.text_fields),
+                    label: Text('Place Name'),
+                  ),
                 ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Enter a valid name';
-                  }
-                  return null;
-                },
-                onSaved: (value) {
-                  _placeName = value!;
-                },
-                decoration: InputDecoration(
-                  fillColor: Colors.white10,
-                  filled: true,
-                  icon: Icon(Icons.text_fields),
-                  label: Text('Place Name'),
+                const SizedBox(height: 10),
+                ImageInput(
+                  validator: (value) {
+                    if (value == null) {
+                      return 'Please select an image';
+                    }
+                    return null;
+                  },
+                  onSaved: (value) {
+                    if (value != null) {
+                      _pickedImage = value;
+                    }
+                  },
                 ),
-              ),
-              const SizedBox(height: 10),
-              ImageInput(
-                validator: (value) {
-                  if (value == null) {
-                    return 'Please select an image';
-                  }
-                  return null;
-                },
-                onSaved: (value) {
-                  if (value != null) {
-                    _pickedImage = value;
-                  }
-                },
-              ),
-              Divider(height: 30),
-              LocationInput(
-                validator: (value) {
-                  if (value == null) {
-                    return 'Location is required!';
-                  }
-                  return null;
-                },
-                onSaved: (value) {
-                  if (value != null) {
-                    _pickedLocation = value;
-                  }
-                },
-              ),
-              const SizedBox(height: 30),
-              ElevatedButton.icon(
-                onPressed: _submitForm,
-                icon: Icon(Icons.add),
-                label: Text('Add'),
-              ),
-            ],
+                Divider(height: 30),
+                LocationInput(
+                  validator: (value) {
+                    if (value == null) {
+                      return 'Location is required!';
+                    }
+                    return null;
+                  },
+                  onSaved: (value) {
+                    if (value != null) {
+                      _pickedLocation = value;
+                    }
+                  },
+                ),
+                const SizedBox(height: 30),
+                ElevatedButton.icon(
+                  onPressed: _submitForm,
+                  icon: Icon(Icons.add),
+                  label: Text('Add'),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -67,81 +67,83 @@ class PlaceDetailsScreen extends ConsumerWidget {
           style: theme.textTheme.titleLarge,
         ),
       ),
-      body: Stack(
-        children: [
-          Image.file(
-            placeItem.image,
-            fit: BoxFit.cover,
-            height: double.infinity,
-            width: double.infinity,
-            errorBuilder: (context, error, stackTrace) =>
-                const Center(child: Icon(Icons.broken_image, size: 64)),
-          ),
-          Positioned(
-            bottom: 0,
-            right: 0,
-            left: 0,
-            child: Column(
-              children: [
-                GestureDetector(
-                  onTap: () {
-                    showModalBottomSheet(
-                      showDragHandle: true,
-                      context: context,
-                      builder: (BuildContext ctx) => MapPickerSheet(
-                        destination: LocationCoords(
-                          placeItem.location.latitude,
-                          placeItem.location.longitude,
-                          title:
-                              '${placeItem.title} / ${placeItem.location.address}',
-                        ),
-                        zoom: 15,
-                      ),
-                    );
-                  },
-                  child: CircleAvatar(
-                    radius: 75,
-                    backgroundColor: theme.focusColor,
-                    child: CircleAvatar(
-                      radius: 70,
-                      backgroundColor: Colors.grey,
-                      backgroundImage: FileImage(
-                        placeItem.location.mapSnapshot,
-                      ),
-                    ),
-                  ),
-                ),
-                Container(
-                  padding: EdgeInsets.only(
-                    right: 25,
-                    left: 25,
-                    bottom: 50,
-                    top: 35,
-                  ),
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: AlignmentGeometry.topCenter,
-                      end: AlignmentGeometry.bottomCenter,
-                      colors: [
-                        Colors.transparent,
-                        Colors.black54,
-                        Colors.black87,
-                      ],
-                    ),
-                  ),
-                  child: Text(
-                    style: theme.textTheme.titleLarge!.copyWith(
-                      color: theme.colorScheme.onSurface,
-                    ),
-                    textAlign: TextAlign.center,
-                    placeItem.location.address,
-                  ),
-                ),
-              ],
+      body: SafeArea(
+        child: Stack(
+          children: [
+            Image.file(
+              placeItem.image,
+              fit: BoxFit.cover,
+              height: double.infinity,
+              width: double.infinity,
+              errorBuilder: (context, error, stackTrace) =>
+                  const Center(child: Icon(Icons.broken_image, size: 64)),
             ),
-          ),
-        ],
+            Positioned(
+              bottom: 0,
+              right: 0,
+              left: 0,
+              child: Column(
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      showModalBottomSheet(
+                        showDragHandle: true,
+                        context: context,
+                        builder: (BuildContext ctx) => MapPickerSheet(
+                          destination: LocationCoords(
+                            placeItem.location.latitude,
+                            placeItem.location.longitude,
+                            title:
+                                '${placeItem.title} / ${placeItem.location.address}',
+                          ),
+                          zoom: 15,
+                        ),
+                      );
+                    },
+                    child: CircleAvatar(
+                      radius: 75,
+                      backgroundColor: theme.focusColor,
+                      child: CircleAvatar(
+                        radius: 70,
+                        backgroundColor: Colors.grey,
+                        backgroundImage: FileImage(
+                          placeItem.location.mapSnapshot,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: EdgeInsets.only(
+                      right: 25,
+                      left: 25,
+                      bottom: 50,
+                      top: 35,
+                    ),
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: AlignmentGeometry.topCenter,
+                        end: AlignmentGeometry.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          Colors.black54,
+                          Colors.black87,
+                        ],
+                      ),
+                    ),
+                    child: Text(
+                      style: theme.textTheme.titleLarge!.copyWith(
+                        color: theme.colorScheme.onSurface,
+                      ),
+                      textAlign: TextAlign.center,
+                      placeItem.location.address,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
