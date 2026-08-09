@@ -5,10 +5,12 @@ import 'dart:io';
 class ImageInput extends StatefulWidget {
   const ImageInput({
     super.key,
+    this.initialValue,
     this.validator,
     this.onSaved,
   });
 
+  final File? initialValue;
   final FormFieldValidator<File>? validator;
   final FormFieldSetter<File>? onSaved;
 
@@ -21,6 +23,14 @@ class ImageInput extends StatefulWidget {
 class _ImageInputState extends State<ImageInput> {
   final _fieldKey = GlobalKey<FormFieldState<File>>();
   File? _selectedImage;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialValue != null) {
+      _selectedImage = widget.initialValue;
+    }
+  }
 
   void _imageInput() async {
     final imagePicker = ImagePicker();

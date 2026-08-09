@@ -10,6 +10,7 @@ import 'package:favorite_places/screens/choose_address.dart';
 class LocationInput extends StatefulWidget {
   const LocationInput({
     super.key,
+    this.initialValue,
     required this.validator,
     required this.onSaved,
     this.showButtons = true,
@@ -18,6 +19,7 @@ class LocationInput extends StatefulWidget {
     this.selectedAddress,
   });
 
+  final PlaceLocation? initialValue;
   final FormFieldValidator<PlaceLocation> validator;
   final FormFieldSetter<PlaceLocation> onSaved;
   final bool showButtons;
@@ -41,6 +43,12 @@ class _LocationInputState extends State<LocationInput> {
   @override
   void initState() {
     super.initState();
+    // if map snapshot file already exist in given initialValue
+    if (widget.initialValue != null) {
+      _pickedLocation = widget.initialValue;
+      return;
+    }
+    // Manually load a location using HTTP URL get method
     if (widget.selectedLatitude != null && widget.selectedLongitude != null) {
       _loadLocationFromCoords(
         widget.selectedLatitude!,
