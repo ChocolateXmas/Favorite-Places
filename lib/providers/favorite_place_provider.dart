@@ -66,11 +66,7 @@ class FavoritePlaceItemNotifier extends Notifier<List<FavoritePlace>> {
     state = places;
   }
 
-  void addPlace(
-    String title,
-    File image,
-    PlaceLocation placeLocation,
-  ) async {
+  void addPlace(String title, File image, PlaceLocation placeLocation) async {
     final appDir = await syspath.getApplicationDocumentsDirectory();
     // place's image:
     final placeImgFileName = path.basename(image.path);
@@ -118,10 +114,64 @@ class FavoritePlaceItemNotifier extends Notifier<List<FavoritePlace>> {
     state = [...state, newPlace];
   }
 
-  void removePlace(FavoritePlace placeItem) async {
+  void removePlace(String id) async {
     final db = await _getDatabase();
-    await db.delete('user_places', where: 'id = ?', whereArgs: [placeItem.id]);
-    state = [...state..remove(placeItem)];
+    await db.delete('user_places', where: 'id = ?', whereArgs: [id]);
+    state = [
+      ...(state..removeWhere((item) => item.id == id.trim())),
+    ];
+  }
+
+  void updatePlaceData(
+    String id, {
+    String? newTitle,
+    File? newImage,
+    PlaceLocation? newLocation,
+  }) async {
+    final tempPlaceItem = getItemByID(id);
+    if (tempPlaceItem == null) return; // if ID doesn't exist, exit the function
+    Map<String, dynamic> updatedData = {};
+    if (newTitle != null) updatedData['title'] = newTitle;
+    if (newImage != null) updatedData['image'] = newImage.path;
+    if (newLocation != null) {
+      updatedData['lat'] = newLocation.latitude;
+      updatedData['lan'] = newLocation.longitude;
+      updatedData['address'] = newLocation.address;
+      updatedData['zoom'] = newLocation.zoom;
+      updatedData['tileX'] = newLocation.tileX;
+      updatedData['tileY'] = newLocation.tileY;
+      updatedData['pixelX'] = newLocation.pixelX;
+      updatedData['pixelY'] = newLocation.pixelY;
+      updatedData['mapImage'] = newLocation.mapSnapshot.path;
+    }
+    if (updatedData.isEmpty) return;
+    final db = await _getDatabase();
+    await db.update(
+      'user_places',
+      updatedData,
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    // Refresh the State List with the freshly updated data of tempPlaceItem
+    final tempIndex = state.indexOf(tempPlaceItem);
+    state.remove(tempPlaceItem);
+    state = [...state]
+      ..insert(
+        tempIndex,
+        FavoritePlace(
+          id: tempPlaceItem.id,
+          title: (newTitle != null) ? newTitle : tempPlaceItem.title,
+          image: (newImage != null) ? newImage : tempPlaceItem.image,
+          location: (newLocation != null)
+              ? newLocation
+              : tempPlaceItem.location,
+        ),
+      );
+  }
+
+  /// Get Place Item by its ID, [FavoritePlace] Object if exist, otherwise `null`
+  FavoritePlace? getItemByID(String id) {
+    return state.where((item) => item.id == id).firstOrNull;
   }
 }
 

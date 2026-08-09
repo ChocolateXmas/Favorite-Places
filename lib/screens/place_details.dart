@@ -1,9 +1,9 @@
+import 'package:favorite_places/screens/new_favorite_place.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:map_launcher/map_launcher.dart';
 
 import 'package:favorite_places/providers/favorite_place_provider.dart';
-import 'package:favorite_places/models/favorite_place_model.dart';
 
 class MapPickerSheet extends StatelessWidget {
   const MapPickerSheet({
@@ -53,11 +53,14 @@ class MapPickerSheet extends StatelessWidget {
 }
 
 class PlaceDetailsScreen extends ConsumerWidget {
-  const PlaceDetailsScreen({super.key, required this.placeItem});
+  const PlaceDetailsScreen({super.key, required this.id});
 
-  final FavoritePlace placeItem;
+  final String id;
 
-  Future<bool?> _showDeleteDialog(BuildContext ctx) async {
+  Future<bool?> _showDeleteDialog(
+    BuildContext ctx,
+    String placeItemTitle,
+  ) async {
     final theme = Theme.of(ctx);
     return showDialog<bool>(
       context: ctx,
@@ -79,7 +82,7 @@ class PlaceDetailsScreen extends ConsumerWidget {
               color: theme.colorScheme.onSurface,
             ),
             textAlign: TextAlign.center,
-            'Are you sure you want to delete ${placeItem.title} ?',
+            'Are you sure you want to delete $placeItemTitle ?',
           ),
           backgroundColor: theme.colorScheme.surface,
           actions: [
@@ -117,18 +120,48 @@ class PlaceDetailsScreen extends ConsumerWidget {
   }
 
   void _deleteItem(BuildContext ctx, WidgetRef ref) async {
-    bool? confirmed = await _showDeleteDialog(ctx);
+    bool? confirmed = await _showDeleteDialog(
+      ctx,
+      ref.read(favoritePlaceProvider.notifier).getItemByID(id)!.title,
+    );
     if (confirmed == null || confirmed == false) {
       return;
     }
-    ref.read(favoritePlaceProvider.notifier).removePlace(placeItem);
+    ref.read(favoritePlaceProvider.notifier).removePlace(id);
     if (!ctx.mounted) return;
     Navigator.of(ctx).pop(); // exit the removed item details screen
+  }
+
+  void _editItem(BuildContext ctx, WidgetRef ref) {
+    Navigator.of(ctx).push(
+      MaterialPageRoute(
+        builder: (ctx) => NewFavoritePlaceScreen.edit(id: id),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    // final availablePlaces = ref.watch(favoritePlaceProvider);
+    var placeItem = ref.watch(
+      favoritePlaceProvider.select(
+        (places) => places.where((item) => item.id == id).firstOrNull,
+      ),
+    );
+
+    if (placeItem == null) {
+      return Scaffold(
+        appBar: AppBar(
+          centerTitle: true,
+          title: Text(
+            'Place Not Found',
+            style: theme.textTheme.titleLarge,
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
@@ -142,6 +175,12 @@ class PlaceDetailsScreen extends ConsumerWidget {
               _deleteItem(context, ref);
             },
             icon: Icon(Icons.delete),
+          ),
+          IconButton(
+            onPressed: () {
+              _editItem(context, ref);
+            },
+            icon: Icon(Icons.edit),
           ),
         ],
       ),

@@ -20,7 +20,7 @@ class FavoritePlaceItem extends StatelessWidget {
           Navigator.of(context).push(
             MaterialPageRoute(
               builder: (BuildContext ctx) => PlaceDetailsScreen(
-                placeItem: placeItem,
+                id: placeItem.id,
               ),
             ),
           );
