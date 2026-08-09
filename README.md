@@ -144,6 +144,19 @@ Favorite-Places/
 
 ---
 
+<details>
+<summary>📋 Click to view TODO.md roadmap</summary>
+
+### Features & Roadmap
+- [ ] **Image Picker:** Allow selecting images from local library.
+- [ ] **Location:** Add manual coordinate entry.
+
+*For full details, view [TODO.md](./TODO.md)*
+
+</details>
+
+---
+
 ## 📜 Code of Conduct
 
 By participating in this project, you agree to uphold our community guidelines.
