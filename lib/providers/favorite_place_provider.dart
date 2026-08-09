@@ -117,6 +117,12 @@ class FavoritePlaceItemNotifier extends Notifier<List<FavoritePlace>> {
     });
     state = [...state, newPlace];
   }
+
+  void removePlace(FavoritePlace placeItem) async {
+    final db = await _getDatabase();
+    await db.delete('user_places', where: 'id = ?', whereArgs: [placeItem.id]);
+    state = [...state..remove(placeItem)];
+  }
 }
 
 final favoritePlaceProvider =

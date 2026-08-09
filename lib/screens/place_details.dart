@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:map_launcher/map_launcher.dart';
 
+import 'package:favorite_places/providers/favorite_place_provider.dart';
 import 'package:favorite_places/models/favorite_place_model.dart';
 
 class MapPickerSheet extends StatelessWidget {
@@ -56,6 +57,75 @@ class PlaceDetailsScreen extends ConsumerWidget {
 
   final FavoritePlace placeItem;
 
+  Future<bool?> _showDeleteDialog(BuildContext ctx) async {
+    final theme = Theme.of(ctx);
+    return showDialog<bool>(
+      context: ctx,
+      barrierDismissible: false,
+      requestFocus: true,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(
+            style: theme.textTheme.titleLarge!.copyWith(
+              color: Colors.red,
+              fontSize: 26,
+            ),
+            textAlign: TextAlign.center,
+            'Delete Place ?',
+          ),
+          content: Text(
+            maxLines: 3,
+            style: theme.textTheme.bodyLarge!.copyWith(
+              color: theme.colorScheme.onSurface,
+            ),
+            textAlign: TextAlign.center,
+            'Are you sure you want to delete ${placeItem.title} ?',
+          ),
+          backgroundColor: theme.colorScheme.surface,
+          actions: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                OutlinedButton(
+                  onPressed: () {
+                    Navigator.of(context).pop<bool>(false);
+                  },
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).pop<bool>(true);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: theme.colorScheme.errorContainer,
+                    iconColor: theme.colorScheme.onSurface,
+                  ),
+                  label: Text(
+                    'DELETE',
+                    style: TextStyle(
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  icon: Icon(Icons.delete_forever),
+                ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _deleteItem(BuildContext ctx, WidgetRef ref) async {
+    bool? confirmed = await _showDeleteDialog(ctx);
+    if (confirmed == null || confirmed == false) {
+      return;
+    }
+    ref.read(favoritePlaceProvider.notifier).removePlace(placeItem);
+    if (!ctx.mounted) return;
+    Navigator.of(ctx).pop(); // exit the removed item details screen
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
@@ -66,6 +136,14 @@ class PlaceDetailsScreen extends ConsumerWidget {
           placeItem.title,
           style: theme.textTheme.titleLarge,
         ),
+        actions: [
+          IconButton(
+            onPressed: () {
+              _deleteItem(context, ref);
+            },
+            icon: Icon(Icons.delete),
+          ),
+        ],
       ),
       body: SafeArea(
         child: Stack(
