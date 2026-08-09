@@ -81,11 +81,6 @@ class _NewFavoritePlaceState extends ConsumerState<NewFavoritePlaceScreen> {
   @override
   Widget build(BuildContext context) {
     final editMode = widget.editMode;
-    // final FavoritePlace? placeItem;
-    // if (editMode){
-    //   placeItem =
-    //       ref.read(favoritePlaceProvider.notifier).getItemByID(widget.id!);
-    // }
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
